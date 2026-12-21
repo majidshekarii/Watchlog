@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchlog</title>
+<meta name="theme-color" content="#0a0708">
+<meta name="description" content="Log the movies and series you watch, rate every episode and get a daily pick.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Watchlog">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--g:#e50914;--m:rgba(255,255,255,.62)}
+body{color:#fff;font:14px/1.4 system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;padding:8px;background:radial-gradient(55% 45% at 12% 8%,#e5091453,transparent),radial-gradient(45% 45% at 92% 28%,#8a0b136b,transparent),radial-gradient(60% 55% at 35% 105%,#b2070f53,transparent),#0a0708;background-attachment:fixed}
+nav{flex:none;display:flex;align-items:center;gap:4px;margin:-8px -8px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),rgba(6,3,4,.58);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+.nv{background:none;border:0;color:var(--m);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.nv::after{content:attr(data-l);font-weight:800;height:0;visibility:hidden;overflow:hidden}
+.nv:hover{color:#fff}.nv.on{color:#fff;font-weight:800}
+#main{flex:1;overflow:auto;padding:12px 16px 24px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}h1{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.plus{background:none;border:0;color:#fff;font-size:42px;font-weight:300;line-height:1;padding:0 8px;cursor:pointer}
+.plus:hover{transform:scale(1.12)}
+.mut,small{color:var(--m)}.empty{color:var(--m);margin-top:40px;text-align:center}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px rgba(0,0,0,.3)}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.li{display:flex;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;cursor:pointer}
+.li:hover{border-color:rgba(255,255,255,.4)}
+.li .cv{width:56px;flex:none;border-radius:12px}.li .cv span{font-size:24px}
+.li .in{flex:1;min-width:0}.li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .in small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .rg{flex:none;text-align:right}.li .rg small{display:block}
+.rec{display:flex;gap:14px;align-items:center;padding:12px 14px 12px 12px;border-radius:22px;margin:14px 0 4px}
+.rec .cv{width:72px;flex:none;border-radius:14px}.rec .in{flex:1;min-width:0}.rec b{display:block;font-size:17px;margin:2px 0}.rec .in small{display:block}
+.lbl{color:#f5c518;font-weight:800;letter-spacing:.08em;font-size:11px}.rec .btn{flex:none}
+.bk{background:none;border:0;color:var(--m);font:inherit;cursor:pointer;padding:0;margin-bottom:6px}.bk:hover{color:#fff}
+.col{display:grid;grid-template-columns:1fr 1fr;width:64px;aspect-ratio:1;border-radius:14px;overflow:hidden;flex:none;gap:1px;background:#000}
+.cc{position:relative;overflow:hidden;background:linear-gradient(135deg,#7a1a20,#2a0e10)}.cc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv{aspect-ratio:2/3;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(135deg,#7a1a20,#2a0e10);display:grid;place-items:center}
+.cv span{font-size:44px;font-weight:800;color:#ffffff55}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rt{color:#f5c518;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9;padding:10px}
+.ov[hidden]{display:none}
+.md{border-radius:28px;width:min(680px,100%);max-height:92vh;overflow:auto;padding:22px}
+.md.glass{background:linear-gradient(135deg,rgba(80,22,28,.62),rgba(22,10,12,.72))}
+.cx{float:right;z-index:2;width:34px;height:34px;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.md h2{margin-bottom:14px}label{display:block;margin:12px 0 4px;font-weight:700;font-size:13px}
+input,textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;color:#fff;font:inherit}
+input:focus,textarea:focus{outline:0;border-color:#fff}textarea{min-height:70px;resize:vertical}
+select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;color:#fff;font:inherit;padding:4px 6px}select option{color:#000}
+input[type=date]{color-scheme:dark}.mz{image-rendering:pixelated}
+input[type=checkbox]{width:auto;accent-color:var(--g)}
+.btn{background:linear-gradient(180deg,#ff2a36,#e50914);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px #e5091466}
+.btn.o{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+.btn.d{background:rgba(255,255,255,.08);color:#ff7a82;border:1px solid rgba(255,122,130,.5);box-shadow:none}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row>input{flex:1;min-width:0}
+.seg button{flex:1}.seg .on{background:#fff;color:#000}
+.r{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}.r:hover{background:rgba(255,255,255,.1)}
+.r img{width:40px;height:56px;object-fit:cover;border-radius:6px;background:#333}.r small{display:block}
+.st{display:flex;align-items:center;gap:2px}.st i{font-style:normal;font-size:22px;color:rgba(255,255,255,.25);cursor:pointer}.st i.on{color:#f5c518}.st small{margin-left:8px}
+.se{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25);border-radius:20px;padding:12px;margin-top:10px}.sh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sh b{flex:1}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ep{display:flex;gap:6px;align-items:center;padding:8px 10px;border-radius:14px;min-width:0;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}.ep span,.ep label{flex:1;min-width:0;margin:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{background:none;border:0;color:var(--m);cursor:pointer;font-size:16px}.x:hover{color:#ff6a72}
+.dt{display:flex;gap:18px;flex-wrap:wrap}.dt .cv{width:150px;flex:none}.dt>div:last-child{flex:1;min-width:200px}
+@media(max-width:760px){nav{padding:10px 8px}#main{padding:12px}h1{font-size:28px}}
+</style></head><body>
+<nav><button class="nv" data-t="home" data-l="Home" data-a="nav">Home</button><button class="nv" data-t="movies" data-l="Movies" data-a="nav">Movies</button><button class="nv" data-t="series" data-l="Series" data-a="nav">Series</button><button class="nv" data-t="genres" data-l="Genres" data-a="nav">Genres</button></nav>
+<div id="main"></div><div id="ov" class="ov" hidden><div class="md glass" id="md"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let items=[];try{items=JSON.parse(localStorage.getItem('watchlog')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('watchlog',JSON.stringify(items))}catch(e){}};
+let tab='home',genre=null,f=null,cur=null,mode='';
+let REC=null,recBusy=false,recTried=false;try{REC=JSON.parse(localStorage.getItem('watchlog_rec')||'null')}catch(e){}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sAvg=s=>avg(s.eps.filter(e=>e.r).map(e=>e.r));
+const tAvg=i=>avg((i.seasons||[]).map(sAvg).filter(Boolean));
+const fmt=v=>Math.round(v*10)/10;
+const myR=i=>i.type=='series'&&tAvg(i)?fmt(tAvg(i)):i.rating||0;
+const mine=o=>o.type=='series'&&tAvg(o)?`<div class="st"><span class="rt" style="font-size:22px">★ ${fmt(tAvg(o))}/10</span><small>average of season averages</small></div>`:stars(o.rating||0);
+const ersel=(e,i,j)=>`<select data-a="er" data-i="${i}" data-j="${j}" title="Episode rating">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${(e.r||0)==n?' selected':''}>${n||'–'}</option>`).join('')}</select>`;
+function upd(){const o=mode=='f'?f:cur;o.seasons.forEach((s,i)=>{const e=$('#sa'+i);if(e)e.textContent=sAvg(s)?'★ '+fmt(sAvg(s)):''});const t=$(mode=='f'?'#fs':'#mr');if(t)t.innerHTML=mine(o)}
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const wd=i=>new Date((i.watched||ymd(i.at||Date.now()))+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const TINT={};
+function tint(i){
+ if(!i.poster)return;const id=i.id;
+ const ap=u=>{if(mode=='d'&&cur&&cur.id==id){const m=$('#md');m.style.backgroundImage=`linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.02)),linear-gradient(rgba(12,6,8,.5),rgba(12,6,8,.5)),url(${u})`;m.style.backgroundSize='auto,auto,cover';m.classList.add('mz')}};
+ if(TINT[i.poster])return ap(TINT[i.poster]);
+ const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>{try{const a=document.createElement('canvas');a.width=48;a.height=72;a.getContext('2d').drawImage(im,0,0,48,72);
+  const c=document.createElement('canvas');c.width=6;c.height=9;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,6,9);
+  const u=c.toDataURL();TINT[i.poster]=u;ap(u)}catch(e){}};
+ im.src=i.poster}
+const isSer=t=>/series/i.test(t||'');
+const stars=v=>`<div class="st">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<i data-v="${n}" class="${n<=v?'on':''}">★</i>`).join('')}<small>${v?v+'/10':'Not rated'}</small></div>`;
+const cover=i=>`<div class="cv"><span>${esc((i.title||'?')[0])}</span>${i.poster?`<img src="${esc(i.poster)}" onerror="this.remove()">`:''}</div>`;
+const card=i=>{const all=(i.seasons||[]).flatMap(s=>s.eps),w=all.filter(e=>e.w).length,n=(i.seasons||[]).length;
+return `<div class="li glass" data-a="open" data-id="${i.id}">${cover(i)}<div class="in"><b>${esc(i.title)}</b><small>${esc(i.year||'')} ${i.type=='series'?'Series':'Movie'}${i.genres?' | '+esc(i.genres):''}</small>${i.type=='series'&&all.length?`<small>${n} season${n==1?'':'s'} | ${w}/${all.length} episodes watched</small>`:''}${i.plot?`<small>${esc(i.plot)}</small>`:''}</div><div class="rg">${myR(i)?`<span class="rt">★ ${myR(i)}/10</span>`:'<small>Not rated</small>'}${i.imdbRating?`<small>IMDb ${esc(i.imdbRating)}</small>`:''}</div></div>`};
+const recToday=()=>REC&&REC.date==ymd(Date.now())&&REC.rec;
+function recInner(){
+ const r=recToday();
+ if(!items.length)return '<div class="rec glass"><div class="in"><small class="lbl">TODAY\'S PICK</small><b>Your daily recommendation</b><small>Add and rate a few titles, and Watchlog will suggest one new movie or series every day.</small></div></div>';
+ if(r){const has=items.some(i=>i.imdbId==r.id);return `<div class="rec glass">${cover(r)}<div class="in"><small class="lbl">TODAY'S PICK</small><b>${esc(r.title)}</b><small>${esc(r.year)} ${r.type=='series'?'Series':'Movie'}${r.imdbRating?' | IMDb '+esc(r.imdbRating):''}${r.genres?' | '+esc(r.genres):''}</small><small>${esc(r.reason||'')}</small></div>${has?'<small>In your list</small>':'<button class="btn" data-a="recadd">Add</button>'}</div>`}
+ if(recBusy)return '<div class="rec glass"><div class="in"><small class="lbl">TODAY\'S PICK</small><small>Finding something you will like...</small></div></div>';
+ return '<div class="rec glass"><div class="in"><small class="lbl">TODAY\'S PICK</small><small>No pick available right now. Check your connection, or add titles that have genres.</small></div><button class="btn o" data-a="recretry">Try again</button></div>';
+}
+async function recommend(){
+ const gw={},tw={movie:0,series:0};
+ items.forEach(i=>{const r=myR(i),w=r?Math.max(.4,r-4):1.5;tw[i.type]+=w;gOf(i).filter(g=>g!='Uncategorized').forEach(g=>gw[g]=(gw[g]||0)+w)});
+ const gs=Object.entries(gw).sort((a,b)=>b[1]-a[1]);if(!gs.length)return null;
+ const mx=gs[0][1],top=gs.slice(0,3).map(x=>x[0]),tot=tw.movie+tw.series||1;
+ const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const seen=new Set([...items.map(i=>i.imdbId).filter(Boolean),...((REC&&REC.hist)||[])]);
+ const have=new Set(items.map(i=>norm(i.title)+String(i.year||'').slice(0,4)));
+ const jobs=[];top.forEach(g=>['movie','series'].forEach(t=>jobs.push(cm(`/catalog/${t}/top/genre=${encodeURIComponent(g)}.json`).then(d=>(d.metas||[]).map(m=>({m,t,g}))).catch(()=>[]))));
+ const pool=(await Promise.all(jobs)).flat(),best={};
+ pool.forEach(({m,t,g})=>{const id=m.imdb_id||m.id;if(!/^tt/.test(id||'')||seen.has(id)||have.has(norm(m.name)+String(m.releaseInfo||m.year||'').slice(0,4)))return;
+  const mg=(m.genres&&m.genres.length)?m.genres:[g];
+  const match=mg.reduce((a,x)=>a+(gw[x]||0)/mx,0)/Math.sqrt(mg.length);
+  const q=(parseFloat(m.imdbRating)||6.5)/10,pref=.5+.5*tw[t]/tot;
+  const sc=.55*match+.35*q+.1*pref;
+  if(!best[id]||sc>best[id].sc)best[id]={sc,id,type:t,mg,m}});
+ const L=Object.values(best).sort((a,b)=>b.sc-a.sc).slice(0,5);if(!L.length)return null;
+ const seed=[...ymd(Date.now())].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),c=L[seed%L.length];
+ const like=c.mg.filter(g=>gw[g]).sort((a,b)=>gw[b]-gw[a]).slice(0,2);
+ return {id:c.id,type:c.type,title:c.m.name,year:String(c.m.releaseInfo||c.m.year||'').slice(0,4),poster:c.m.poster||'',genres:c.mg.join(', '),imdbRating:c.m.imdbRating||'',reason:like.length?'Because you enjoy '+like.join(' and ')+' titles.':'A highly rated pick for you.'};
+}
+async function ensureRec(){
+ if(recToday()||!items.length||recBusy||recTried)return;
+ recTried=true;recBusy=true;
+ try{const r=await recommend();if(r){REC={date:ymd(Date.now()),rec:r,hist:[...((REC&&REC.hist)||[]),r.id].slice(-60)};try{localStorage.setItem('watchlog_rec',JSON.stringify(REC))}catch(e){}}}catch(e){}
+ recBusy=false;const e=$('#rec');if(e)e.innerHTML=recInner();
+}
+const gOf=i=>{const g=(i.genres||'').split(',').map(x=>x.trim()).filter(Boolean);return g.length?g:['Uncategorized']};
+const colHtml=a=>`<div class="col">${[0,1,2,3].map(k=>`<div class="cc">${a[k]&&a[k].poster?`<img src="${esc(a[k].poster)}" onerror="this.remove()">`:''}</div>`).join('')}</div>`;
+function render(){
+ document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
+ if(tab=='home')ensureRec();
+ const cnt=n=>n+' title'+(n==1?'':'s'),sorted=[...items].sort((a,b)=>b.at-a.at);let h;
+ if(tab=='genres'){
+  if(genre&&!sorted.some(i=>gOf(i).includes(genre)))genre=null;
+  if(genre){const L=sorted.filter(i=>gOf(i).includes(genre));h=`<button class="bk" data-a="gback">‹ Genres</button><div class="hd"><h1>${esc(genre)}</h1></div><p class="mut">${cnt(L.length)}</p><div class="list">${L.map(card).join('')}</div>`}
+  else{const m={};sorted.forEach(i=>gOf(i).forEach(g=>(m[g]=m[g]||[]).push(i)));
+   const G=Object.entries(m).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+   h=`<div class="hd"><h1>Genres</h1></div><p class="mut">${G.length} genre${G.length==1?'':'s'}</p>`+(G.length?`<div class="list">${G.map(([g,a])=>`<div class="li glass" data-a="genre" data-g="${esc(g)}">${colHtml(a)}<div class="in"><b>${esc(g)}</b><small>${cnt(a.length)}</small></div></div>`).join('')}</div>`:'<p class="empty">Genres show up here once you add titles that have a genre.</p>')}
+ }else{
+  const L=sorted.filter(i=>tab=='home'||i.type==(tab=='movies'?'movie':'series'));
+  h=`<div class="hd"><h1>${{home:'Watchlog',movies:'Movies',series:'Series'}[tab]}</h1>${tab=='home'?'<button class="plus" data-a="add" title="Add a movie or series">+</button>':''}</div>${tab=='home'?'<div id="rec">'+recInner()+'</div>':''}<p class="mut">${cnt(L.length)}${tab=='home'?', newest first':''}</p>`+(L.length?`<div class="list">${L.map(card).join('')}</div>`:`<p class="empty">${tab=='home'?'Nothing logged yet. Press + to add your first title.':'Nothing here yet. Add one from Home.'}</p>`)}
+ $('#main').innerHTML=h}
+function modal(h){const mm=$('#md');mm.style.backgroundImage='';mm.style.backgroundSize='';mm.classList.remove('mz');$('#md').innerHTML='<button class="cx glass" data-a="close" title="Close">✕</button>'+h;$('#ov').hidden=false}
+function close(){$('#ov').hidden=true;mode=''}
+function detail(id){
+ cur=items.find(i=>i.id==id);mode='d';const i=cur;setTimeout(()=>tint(i),0);
+ const sn=(i.seasons||[]).map((s,a)=>`<div class="se"><div class="sh"><b>Season ${s.n}</b><span class="rt" id="sa${a}">${sAvg(s)?'★ '+fmt(sAvg(s)):''}</span></div><div class="eps">${s.eps.map((e,b)=>`<div class="ep"><label><input type="checkbox" data-a="tw" data-i="${a}" data-j="${b}" ${e.w?'checked':''}> ${e.n}. ${esc(e.t)}</label>${ersel(e,a,b)}</div>`).join('')||'<small>No episodes yet</small>'}</div></div>`).join('');
+ const all=(i.seasons||[]).flatMap(s=>s.eps);
+ modal(`<div class="dt">${cover(i)}<div><h2>${esc(i.title)}</h2><p class="mut">${esc(i.year||'')} ${i.type=='series'?'Series':'Movie'}${i.genres?' | '+esc(i.genres):''}${i.imdbRating?' | IMDb '+esc(i.imdbRating):''}</p><p class="mut">Watched on ${wd(i)}</p><label>My rating</label><div id="mr">${mine(i)}</div>${i.plot?`<label>Your Comment</label><p>${esc(i.plot)}</p>`:''}</div></div>
+ ${i.type=='series'?`<label style="margin-top:18px">Episodes watched: <span id="pr">${all.filter(e=>e.w).length}/${all.length}</span></label>${sn}`:''}
+ <div class="row"><button class="btn" data-a="edit">Edit</button><button class="btn d" data-a="del">Delete</button><button class="btn o" data-a="close">Close</button></div>`);
+}
+function openForm(it){
+ mode='f';f=it?JSON.parse(JSON.stringify(it)):{type:'movie',title:'',year:'',poster:'',genres:'',plot:'',imdbId:'',imdbRating:'',rating:0,seasons:[]};
+ if(!f.watched)f.watched=ymd(f.at||Date.now());
+ const fld=(k,l,ph='')=>`<label>${l}</label><input data-k="${k}" placeholder="${ph}">`;
+ modal(`<h2>${it&&it.id?'Edit title':'Add a title'}</h2>
+ <label>Search IMDb</label><div class="row" style="margin-top:0"><input id="q" placeholder="Type a movie or series name"><button class="btn" data-a="search">Search</button></div><div id="res"></div>
+ <div class="row seg"><button class="btn o" data-a="type" data-v="movie">Movie</button><button class="btn o" data-a="type" data-v="series">Series</button></div>
+ ${fld('title','Title','Title')}${fld('year','Year')}${fld('poster','Poster URL','https://...')}${fld('genres','Genres','Drama, Crime')}${fld('imdbRating','IMDb rating','8.7')}<label>Watched on</label><input type="date" data-k="watched">
+ <label>Your Comment</label><textarea data-k="plot" placeholder="Write your thoughts..."></textarea><label>My rating</label><div id="fs"></div>
+ <div id="sv"><label>Seasons and episodes</label><div class="row" style="margin-top:0"><button class="btn o" id="imp" data-a="imp">Import from IMDb</button><button class="btn o" data-a="addse">Add season</button></div><div id="seasons"></div></div>
+ <div class="row"><button class="btn" data-a="save">Save</button><button class="btn o" data-a="close">Cancel</button></div>`);
+ fill();
+}
+function fill(){
+ document.querySelectorAll('[data-k]').forEach(e=>e.value=f[e.dataset.k]??'');
+ document.querySelectorAll('[data-a=type]').forEach(b=>b.classList.toggle('on',b.dataset.v==f.type));
+ $('#sv').hidden=f.type!='series';$('#imp').hidden=!f.imdbId;seasons();
+}
+function seasons(){
+ if($('#fs'))$('#fs').innerHTML=mine(f);
+ $('#seasons').innerHTML=f.seasons.map((s,i)=>`<div class="se"><div class="sh"><b>Season ${s.n}</b><small>${s.eps.length} episodes</small><span class="rt" id="sa${i}">${sAvg(s)?'★ '+fmt(sAvg(s)):''}</span><button class="x" data-a="delse" data-i="${i}">✕</button></div><div class="eps">${s.eps.map((e,j)=>`<div class="ep"><span>${e.n}. ${esc(e.t)}</span>${ersel(e,i,j)}<button class="x" data-a="delep" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}</div><div class="row" style="margin-top:8px"><input id="et${i}" placeholder="Episode title"><button class="btn o" data-a="addep" data-i="${i}">Add episode</button></div></div>`).join('');
+}
+const CM='https://v3-cinemeta.strem.io';
+const cm=async p=>{const r=await fetch(CM+p);if(!r.ok)throw 0;return r.json()};
+let RES={};
+async function search(){
+ const qv=$('#q').value.trim(),R=$('#res');if(!qv)return;R.innerHTML='<p class="mut">Searching...</p>';
+ const q=encodeURIComponent(qv);let t=[];
+ const rs=await Promise.allSettled([cm(`/catalog/movie/top/search=${q}.json`),cm(`/catalog/series/top/search=${q}.json`)]);
+ const mk=(r,type)=>r.status=='fulfilled'?(r.value.metas||[]).slice(0,6).map(x=>({id:x.imdb_id||x.id,title:x.name,year:String(x.releaseInfo||x.year||'').slice(0,4),poster:x.poster||'',type})):[];
+ const a=mk(rs[0],'movie'),b=mk(rs[1],'series');
+ for(let i=0;i<6;i++){if(a[i])t.push(a[i]);if(b[i])t.push(b[i])}
+ let failed=rs.every(r=>r.status=='rejected');
+ if(!t.length){try{const c=/[a-z0-9]/.test(qv[0].toLowerCase())?qv[0].toLowerCase():'x';
+  const d=await(await fetch(`https://v3.sg.media-imdb.com/suggestion/${c}/${q}.json`)).json();
+  t=(d.d||[]).filter(x=>/^tt/.test(x.id)&&/^(movie|tvMovie|tvSeries|tvMiniSeries|video)$/.test(x.qid||'')).map(x=>({id:x.id,title:x.l,year:x.y||'',poster:x.i?.imageUrl||'',type:/series/i.test(x.qid)?'series':'movie'}));failed=false}catch(e){}}
+ RES={};t.forEach(x=>RES[x.id]=x);
+ R.innerHTML=t.length?t.map(x=>`<div class="r" data-a="pick" data-id="${esc(x.id)}"><img src="${esc(x.poster)}" onerror="this.style.visibility='hidden'"><div><b>${esc(x.title)}</b><small>${esc(x.year)} ${x.type=='series'?'Series':'Movie'}</small></div></div>`).join(''):`<p class="mut">${failed?'Search could not reach the server. Check your internet connection or fill in the fields manually.':'No results. Try another name or fill in the fields manually.'}</p>`;
+}
+async function pick(id){
+ const b=RES[id]||{id,type:f.type};let x={};
+ try{x=(await cm(`/meta/${b.type}/${id}.json`)).meta||{}}catch(e){}
+ const g=x.genres||x.genre||[];
+ Object.assign(f,{imdbId:id,type:b.type,title:x.name||b.title||f.title,year:String(x.releaseInfo||x.year||b.year||f.year||'').slice(0,4),poster:x.poster||b.poster||f.poster,genres:(Array.isArray(g)?g.join(', '):g)||f.genres,imdbRating:x.imdbRating||f.imdbRating});
+ $('#res').innerHTML='';fill();
+}
+async function imp(){
+ const b=$('#imp');b.textContent='Importing...';
+ try{const v=((await cm(`/meta/series/${f.imdbId}.json`)).meta?.videos||[]).filter(e=>e.season>0),m={};
+  v.forEach(e=>(m[e.season]=m[e.season]||[]).push(e));
+  f.seasons=Object.keys(m).map(Number).sort((a,b)=>a-b).map(n=>({n,eps:m[n].map(e=>({n:e.episode??e.number,t:e.name||e.title||'Episode '+(e.episode??e.number),w:false})).sort((a,b)=>a.n-b.n)}));
+  seasons();b.textContent=f.seasons.length?'Imported':'No episodes found, add them manually'}
+ catch(e){b.textContent='Import failed, add episodes manually'}
+}
+function saveF(){
+ f.watched=f.watched||ymd(f.at||Date.now());
+ if(!f.title.trim()){alert('Please enter a title.');return}
+ if(f.id)items=items.map(i=>i.id==f.id?f:i);else{f.id=Date.now();f.at=Date.now();items.push(f)}
+ save();close();render();
+}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&f)f[k]=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close();if(e.key=='Enter'&&e.target.id=='q')search()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a=='er'){const o=mode=='f'?f:cur;o.seasons[t.dataset.i].eps[t.dataset.j].r=+t.value||0;if(mode=='d'){save();render()}upd()}if(t.dataset.a=='tw'){cur.seasons[t.dataset.i].eps[t.dataset.j].w=t.checked;save();const all=cur.seasons.flatMap(s=>s.eps);$('#pr').textContent=all.filter(x=>x.w).length+'/'+all.length}});
+document.addEventListener('click',e=>{
+ const st=e.target.closest('.st i');
+ if(st){const v=+st.dataset.v,o=mode=='f'?f:cur;if(!o)return;o.rating=o.rating==v?0:v;st.closest('.st').outerHTML=stars(o.rating);if(mode=='d'){save();render()}return}
+ if(e.target.id=='ov'){close();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
+ if(a=='nav')go(b.dataset.t);
+ else if(a=='genre'){genre=b.dataset.g;render();$('#main').scrollTop=0}
+ else if(a=='gback'){genre=null;render()}
+ else if(a=='recadd'){const r=REC.rec;openForm({type:r.type,title:r.title,year:r.year,poster:r.poster,genres:r.genres,plot:'',imdbId:r.id,imdbRating:r.imdbRating||'',rating:0,seasons:[]})}
+ else if(a=='recretry'){recTried=false;ensureRec();const e=$('#rec');if(e)e.innerHTML=recInner()}
+ else if(a=='add')openForm();
+ else if(a=='open')detail(b.dataset.id);
+ else if(a=='edit')openForm(cur);
+ else if(a=='del'){if(confirm('Delete "'+cur.title+'"?')){items=items.filter(x=>x.id!=cur.id);save();close();render()}}
+ else if(a=='close')close();
+ else if(a=='save')saveF();
+ else if(a=='search')search();
+ else if(a=='pick')pick(b.dataset.id);
+ else if(a=='imp')imp();
+ else if(a=='type'){f.type=b.dataset.v;fill()}
+ else if(a=='addse'){f.seasons.push({n:Math.max(0,...f.seasons.map(s=>s.n))+1,eps:[]});seasons()}
+ else if(a=='delse'){f.seasons.splice(i,1);seasons()}
+ else if(a=='addep'){const s=f.seasons[i],t=$('#et'+i).value.trim(),n=s.eps.length+1;s.eps.push({n,t:t||'Episode '+n,w:false});seasons()}
+ else if(a=='delep'){f.seasons[i].eps.splice(j,1);f.seasons[i].eps.forEach((x,k)=>x.n=k+1);seasons()}
+});
+const T=['home','movies','series','genres'];
+function go(t){if(t==tab){if(t=='genres'&&genre){genre=null;render()}return}genre=null;const d=T.indexOf(t)>T.indexOf(tab)?1:-1;tab=t;render();$('#main').animate([{transform:`translateX(${d*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'})}
+let sx=0,sy=0,dx=0,down=false,drag=false,moved=false;
+$('#main').addEventListener('pointerdown',e=>{down=true;drag=moved=false;sx=e.clientX;sy=e.clientY;dx=0});
+document.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+ if(!drag&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)drag=moved=true;
+ if(drag){const i=T.indexOf(tab),edge=(i==0&&dx>0)||(i==T.length-1&&dx<0);$('#main').style.transform=`translateX(${dx*(edge?.15:.5)}px)`}});
+function end(){if(!down)return;down=false;const m=$('#main');m.style.transform='';
+ if(drag&&Math.abs(dx)>70){const n=T[T.indexOf(tab)+(dx<0?1:-1)];if(n)go(n)}
+ else if(drag)m.animate([{transform:`translateX(${dx*.3}px)`},{transform:'none'}],{duration:200,easing:'ease-out'});drag=false}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+document.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+document.addEventListener('dragstart',e=>e.preventDefault());
+render();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
