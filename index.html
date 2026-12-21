@@ -3,7 +3,7 @@
 <title>Watchlog</title>
 <meta name="theme-color" content="#0a0708">
 <meta name="description" content="Log the movies and series you watch, rate every episode and get a daily pick.">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -67,7 +67,7 @@ input[type=checkbox]{width:auto;accent-color:var(--g)}
 .dt{display:flex;gap:18px;flex-wrap:wrap}.dt .cv{width:150px;flex:none}.dt>div:last-child{flex:1;min-width:200px}
 @media(max-width:760px){nav{padding:10px 8px}#main{padding:12px}h1{font-size:28px}}
 </style></head><body>
-<nav><button class="nv" data-t="home" data-l="Home" data-a="nav">Home</button><button class="nv" data-t="movies" data-l="Movies" data-a="nav">Movies</button><button class="nv" data-t="series" data-l="Series" data-a="nav">Series</button><button class="nv" data-t="genres" data-l="Genres" data-a="nav">Genres</button></nav>
+<nav><button class="nv" data-t="home" data-l="Home" data-a="nav">Home</button><button class="nv" data-t="movies" data-l="Movies" data-a="nav">Movies</button><button class="nv" data-t="series" data-l="Series" data-a="nav">Series</button><button class="nv" data-t="genres" data-l="Genres" data-a="nav">Genres</button><button id="inst" class="btn" hidden style="margin-left:auto;padding:5px 14px;font-size:13px">Install app</button></nav>
 <div id="main"></div><div id="ov" class="ov" hidden><div class="md glass" id="md"></div></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -264,5 +264,11 @@ document.addEventListener('pointerup',end);document.addEventListener('pointercan
 document.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
 document.addEventListener('dragstart',e=>e.preventDefault());
 render();
+let dip=null;const ib=$('#inst');
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(ios&&!stand)ib.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;ib.hidden=false});
+addEventListener('appinstalled',()=>{ib.hidden=true});
+ib.onclick=async()=>{if(dip){dip.prompt();await dip.userChoice;dip=null;ib.hidden=true}else{mode='';modal('<h2>Install Watchlog</h2><p>Tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</p><div class="row"><button class="btn" data-a="close">Got it</button></div>')}};
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

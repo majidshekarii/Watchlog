@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watchlog install check</title>
+<style>body{background:#0a0708;color:#fff;font:15px/1.5 system-ui,sans-serif;padding:20px;max-width:640px;margin:auto}h1{font-size:22px}p{margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffffff14}.ok{border-left:4px solid #3ddc84}.no{border-left:4px solid #e50914}small{color:#aaa;display:block}</style></head>
+<body><h1>Watchlog install check</h1><div id="o"></div><script>
+const o=document.getElementById('o'),add=(ok,t,h='')=>o.insertAdjacentHTML('beforeend',`<p class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}${h?`<small>${h}</small>`:''}</p>`);
+(async()=>{
+ add(isSecureContext,'Served over HTTPS','Installing needs https:// (or localhost). Current: '+location.protocol);
+ try{const m=await(await fetch('manifest.json')).json();add(true,'manifest.json found','name: '+m.name+', display: '+m.display);
+  for(const i of m.icons){try{const x=await fetch(i.src);add(x.ok,'Icon '+i.sizes+' ('+i.purpose+')',i.src)}catch(e){add(false,'Icon '+i.sizes,i.src+' is not reachable')}}}
+ catch(e){add(false,'manifest.json not found or not valid','Upload manifest.json next to index.html')}
+ try{const t=await(await fetch('index.html')).text();add(/rel="manifest"/.test(t),'index.html links the manifest')}catch(e){add(false,'index.html not reachable')}
+ if('serviceWorker' in navigator){try{const g=await navigator.serviceWorker.getRegistration();add(!!g&&!!g.active,'Service worker active',g?'state: '+(g.active?'active':g.installing?'installing':'waiting'):'Open index.html once first so it registers, then reload this page')}catch(e){add(false,'Service worker check failed')}}else add(false,'Service workers are not supported in this browser');
+ add(matchMedia('(display-mode: standalone)').matches,'Running as an installed app','Only shows a tick when opened from the home-screen icon');
+})();
+</script></body></html>
